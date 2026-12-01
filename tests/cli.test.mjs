@@ -36,6 +36,17 @@ function event(name, dur, extra = {}) {
   return { ph: 'X', pid: 1, tid: 1, ts: 0, name, cat: 'work', dur, ...extra };
 }
 
+test('native V8 CPU captures and gzip files compare through the CLI', async () => {
+  const native = fileURLToPath(new URL('../assets/node-sample.cpuprofile', import.meta.url));
+  const compressed = await file('native.cpuprofile.gz', gzipSync(await readFile(native)));
+  const result = run(native, compressed, '--format', 'json', '--event', 'mixWords');
+  assert.equal(result.status, 0, result.stderr);
+  const [row] = JSON.parse(result.stdout).rows;
+  assert.equal(row.category, 'v8:sampled');
+  assert.equal(row.baseline.selfMs, 35.722);
+  assert.equal(row.delta.selfMs, 0);
+});
+
 test('real captures support case-insensitive event and independent per-side thread filters', () => {
   const child = run(a, b, '--format', 'json', '--event', 'DEDUPLICATE', '--baseline-thread', '1:1', '--candidate-thread', 'Main · even stations');
   assert.equal(child.status, 0, child.stderr);

@@ -163,6 +163,20 @@ async function replaceAndInspect(page) {
   assert.deepEqual(await download(page), report);
 }
 
+async function cpuProfile(page) {
+  assert.match(await page.locator('#fileA').getAttribute('accept'), /\.cpuprofile/);
+  const path = join(root, 'assets', 'node-sample.cpuprofile');
+  await chooseFile(page, 'A', path);
+  await loaded(page, 'A', 'node-sample.cpuprofile');
+  await chooseFile(page, 'B', jsonFile('compressed.cpuprofile.gz', JSON.parse(await readFile(path, 'utf8')), true));
+  await loaded(page, 'B', 'compressed.cpuprofile.gz');
+  const report = await download(page);
+  assert.equal(report.baseline.busy, 182127);
+  assert.equal(report.candidate.busy, 182127);
+  assert.ok(report.rows.some(r => r.name === 'mixWords' && r.delta.self === 0));
+  assert.match(await page.locator('#diagnostics').textContent(), /V8 采样 180 次/);
+}
+
 async function tableAndExports(page) {
   const names = () => page.locator('#rows td:first-child button').allTextContents();
   assert.deepEqual(await names(), [shader, 'frame', 'io-work']);
@@ -290,6 +304,7 @@ try {
   browser = await chromium.launch({ headless: true, executablePath: process.env.BROWSER_BIN || undefined });
   const { page } = await newPage(url, { width: 1400, height: 960 });
   await samples(page); console.log('PASS measured samples and visible timeline');
+  await cpuProfile(page); console.log('PASS original Node CPU capture, gzip, and observed intervals');
   await replaceAndInspect(page); console.log('PASS JSON/gzip file inputs, invalid files, and rapid replacement');
   await tableAndExports(page); console.log('PASS hotspot ordering, search, CSV and JSON download contents');
   await windowsAndInput(page); console.log('PASS lane filters, linked windows, pointer selection and keyboard');

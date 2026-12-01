@@ -134,6 +134,12 @@ function renderRows() {
 }
 function diagnostic(side) {
   const d = state[side].trace.diagnostics;
+  if (d.v8) {
+    const s = d.v8;
+    const missing = s.leadingUs + s.trailingUs + s.longGapUs + s.unknownRootUs;
+    return side + '：V8 采样 ' + s.samples + ' 次，重建 ' + d.complete + ' 个连续栈片段。' +
+      '已归入函数 ' + units(s.attributedUs) + '，空闲 ' + units(s.idleUs) + '，未归因 ' + units(missing) + '。';
+  }
   const skipped = Object.values(d.ignored || {}).reduce((sum, x) => sum + x, 0);
   return (
     side +
