@@ -37,3 +37,9 @@ node tools/browser-smoke.mjs
 | `TRACETRELLIS_SCREENSHOT_DIR` | 在指定目录保存桌面、火焰图交互、手机横竖屏与长文件名截图。建议选仓库外的目录。 |
 | `PLAYWRIGHT_MODULE` | 指向已有的 Playwright 包。 |
 | `BROWSER_BIN` | 指定现有 Chromium 或 Chrome for Testing headless shell。省略时使用 Playwright 管理的 Chromium。 |
+
+## 键盘与读屏名称
+
+浏览器验收用角色和名称定位“火焰图数据源”组及其中的两个按钮；用 Enter 打开“怎样读这张图”，用 Escape 关闭并核对焦点回到“读图说明”。火焰图的键盘选择、时间窗口操作和导出沿用原测试。
+
+另用 Chrome for Testing 158 与 axe-core 4.14.1 检查了默认对照、火焰图键盘选择、V8 / Android ftrace 文件导入后的结果，以及说明对话框四种状态。这个范围内未检出已启用的 WCAG 2、2.1、2.2 A/AA 自动规则违规。

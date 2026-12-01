@@ -304,6 +304,13 @@ try {
   browser = await chromium.launch({ headless: true, executablePath: process.env.BROWSER_BIN || undefined });
   const { page } = await newPage(url, { width: 1400, height: 960 });
   await samples(page); console.log('PASS measured samples and visible timeline');
+  const sourceSwitch = page.getByRole('group', {name:'火焰图数据源'});
+  assert.equal(await sourceSwitch.getByRole('button').count(), 2);
+  await page.locator('#helpOpen').focus();
+  await page.keyboard.press('Enter');
+  assert.ok(await page.getByRole('dialog', {name:'怎样读这张图'}).isVisible());
+  await page.keyboard.press('Escape');
+  assert.equal(await page.evaluate(() => document.activeElement.id), 'helpOpen');
   await cpuProfile(page); console.log('PASS original Node CPU capture, gzip, and observed intervals');
   await chooseFile(page, 'A', join(root, 'assets', 'marker-example.systrace'));
   await loaded(page, 'A', 'marker-example.systrace');

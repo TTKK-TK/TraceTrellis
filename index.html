@@ -73,7 +73,7 @@
             <h2>线程火焰图</h2>
             <p>横向是时间，纵向是嵌套深度。点选色块看详情，拖选可缩小时间窗口。</p>
           </div>
-          <div class="switch" aria-label="火焰图数据源">
+          <div class="switch" role="group" aria-label="火焰图数据源">
             <button id="activeA" aria-pressed="true">A 基线</button
             ><button id="activeB" aria-pressed="false">B 候选</button>
           </div>
@@ -148,9 +148,9 @@
         ><a href="https://github.com/TTKK-TK/TraceTrellis/issues">反馈问题 ↗</a>
       </footer>
     </main>
-    <dialog id="help">
+    <dialog id="help" aria-labelledby="helpTitle">
       <form method="dialog">
-        <h2>怎样读这张图</h2>
+        <h2 id="helpTitle">怎样读这张图</h2>
         <p>
           先打开两次任务的性能记录。A 是基线，B 是候选。工具按「类别＋名称」配对，进程号变化也能比较。
         </p>
