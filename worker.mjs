@@ -1,4 +1,4 @@
-import { parseTrace } from './lib/trace.mjs';
+import { parseRecording } from './lib/formats.mjs';
 import { readRecording } from './lib/load.mjs';
 
 self.onmessage = async ({ data }) => {
@@ -9,7 +9,7 @@ self.onmessage = async ({ data }) => {
       if (!response.ok) throw Error('无法读取此页的内置记录。');
       file = await response.blob();
     }
-    const trace = parseTrace(await readRecording(file));
+    const trace = parseRecording(await readRecording(file));
     if (!trace.lanes.some((lane) => lane.events.length || lane.markers.length))
       throw Error('没有找到支持的耗时事件或标记。');
     self.postMessage({ ok: true, trace });

@@ -2,7 +2,7 @@ import { openAsBlob } from 'node:fs';
 import { stat } from 'node:fs/promises';
 import { parseArgs } from 'node:util';
 import { readRecording } from '../lib/load.mjs';
-import { parseTrace } from '../lib/trace.mjs';
+import { parseRecording } from '../lib/formats.mjs';
 import { compareTraces } from '../lib/compare.mjs';
 
 const help = `Usage: node tools/compare-traces.mjs BASELINE CANDIDATE [options]
@@ -44,7 +44,7 @@ function argumentsFor(args) {
 async function load(path, side) {
   try {
     if (!(await stat(path)).isFile()) throw Error('Expected a regular local file.');
-    return parseTrace(await readRecording(await openAsBlob(path)));
+    return parseRecording(await readRecording(await openAsBlob(path)));
   } catch (error) {
     throw Error(side + ' input: ' + error.message, { cause: error });
   }
