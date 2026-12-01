@@ -1,0 +1,9 @@
+{
+  "name": "trace-trellis",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Local-first comparative profiling for Chrome Trace Event and performance timeline recordings.",
+  "engines": {"node": ">=20"},
+  "scripts": {"start":"node tools/serve.mjs","test":"node --test","demo":"node tools/make-demo.mjs"}
+}
