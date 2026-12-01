@@ -16,3 +16,14 @@ jobs:
       - run: node --test
       - name: Compare the checked-in recordings
         run: node tools/compare-traces.mjs assets/baseline.json assets/candidate.json
+  browser:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --no-save --package-lock=false playwright@1.62.1
+      - run: npx playwright install --with-deps chromium
+      - run: node --test tests/flame.test.mjs
+      - run: node tools/browser-smoke.mjs
