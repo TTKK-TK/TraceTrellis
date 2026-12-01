@@ -36,4 +36,4 @@ On a budget failure, stdout still contains the requested report. JSON includes a
 
 ## File limits
 
-The reader accepts plain UTF-8 JSON and gzip, identifying gzip by its header. Each compressed file may be up to 48 MiB. Plain JSON and decompressed content may be up to 96 MiB per file. The parser accepts up to 200,000 input records per file. CSV fields containing formula-like event names or categories receive a leading apostrophe before normal CSV quoting.
+The reader accepts UTF-8 JSON, including [V8 CPU profiles](CPU_PROFILE.md), and [ftrace marker text](SYSTRACE.md). It identifies gzip by its header. Each compressed file may be up to 48 MiB. Plain and decompressed content may be up to 96 MiB per file. The parser accepts up to 200,000 input records per file. CSV fields containing formula-like event names or categories receive a leading apostrophe before normal CSV quoting.

@@ -14,7 +14,7 @@
 
 ## 比较自己的记录
 
-1. 分别替换 A、B 两份记录。支持 Chrome Trace Event、Performance Timeline、[speedscope](docs/SPEEDSCOPE.md) 和 [Node.js / V8 CPU 采样](docs/CPU_PROFILE.md)，文件也可以用 gzip 压缩。两个来源各自可选线程。采样记录的次数表示连续观察到的调用栈片段。
+1. 分别替换 A、B 两份记录。支持 Chrome Trace Event、Performance Timeline、[speedscope](docs/SPEEDSCOPE.md)、[Node.js / V8 CPU 采样](docs/CPU_PROFILE.md) 和 [Android ftrace 文本标记](docs/SYSTRACE.md)，文件也可以用 gzip 压缩。两个来源各自可选线程。采样记录的次数表示连续观察到的调用栈片段。
 2. 点击火焰图中的事件查看起点、总耗时和自耗时，拖选区间可以放大。表格随窗口重新计算，跨线程的总量可以大于墙钟时长。
 3. 按名称或类别筛选，导出当前表格的 CSV 或 JSON。文件在浏览器的工作线程内解析；导出含事件名和类别，可先检查再分享。
 

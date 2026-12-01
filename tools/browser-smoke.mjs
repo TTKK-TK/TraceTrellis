@@ -305,6 +305,10 @@ try {
   const { page } = await newPage(url, { width: 1400, height: 960 });
   await samples(page); console.log('PASS measured samples and visible timeline');
   await cpuProfile(page); console.log('PASS original Node CPU capture, gzip, and observed intervals');
+  await chooseFile(page, 'A', join(root, 'assets', 'marker-example.systrace'));
+  await loaded(page, 'A', 'marker-example.systrace');
+  assert.equal((await download(page)).baseline.busy, 9500);
+  console.log('PASS local Android marker text import and parallel lane totals');
   await replaceAndInspect(page); console.log('PASS JSON/gzip file inputs, invalid files, and rapid replacement');
   await tableAndExports(page); console.log('PASS hotspot ordering, search, CSV and JSON download contents');
   await windowsAndInput(page); console.log('PASS lane filters, linked windows, pointer selection and keyboard');

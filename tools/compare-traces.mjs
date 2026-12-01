@@ -7,7 +7,7 @@ import { compareTraces } from '../lib/compare.mjs';
 
 const help = `Usage: node tools/compare-traces.mjs BASELINE CANDIDATE [options]
 
-Compare two local traces (JSON, V8 .cpuprofile or gzip). Durations are reported in milliseconds.
+Compare two local traces (JSON, V8 .cpuprofile, ftrace text or gzip). Durations are reported in milliseconds.
   --format summary|json|csv        Output format (default: summary)
   --event TEXT                    Case-insensitive event-name substring; repeat for OR
   --baseline-thread SELECTOR      Exact PID:TID or unique thread name; repeat for OR

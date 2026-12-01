@@ -47,6 +47,15 @@ test('native V8 CPU captures and gzip files compare through the CLI', async () =
   assert.equal(row.delta.selfMs, 0);
 });
 
+test('original text marker traces work in native CLI and gzip input', async () => {
+  const native = fileURLToPath(new URL('../assets/marker-example.systrace', import.meta.url));
+  const zipped = await file('markers.gz', gzipSync(await readFile(native)));
+  const result = run(zipped, native, '--event', 'Build tiles', '--format', 'json');
+  assert.equal(result.status, 0, result.stderr);
+  const [row] = JSON.parse(result.stdout).rows;
+  assert.deepEqual([row.category, row.baseline.selfMs, row.baseline.totalMs, row.delta.selfMs], ['atrace', 3.5, 6.5, 0]);
+});
+
 test('real captures support case-insensitive event and independent per-side thread filters', () => {
   const child = run(a, b, '--format', 'json', '--event', 'DEDUPLICATE', '--baseline-thread', '1:1', '--candidate-thread', 'Main · even stations');
   assert.equal(child.status, 0, child.stderr);

@@ -43,7 +43,7 @@
               <option>全部线程</option>
             </select>
           </div>
-          <input id="fileA" type="file" accept=".json,.gz,.trace,.cpuprofile,application/json" hidden />
+          <input id="fileA" type="file" accept=".json,.gz,.trace,.cpuprofile,.systrace,.atrace,.atr,.txt,application/json" hidden />
         </article>
         <article class="input-card">
           <div>
@@ -57,7 +57,7 @@
               <option>全部线程</option>
             </select>
           </div>
-          <input id="fileB" type="file" accept=".json,.gz,.trace,.cpuprofile,application/json" hidden />
+          <input id="fileB" type="file" accept=".json,.gz,.trace,.cpuprofile,.systrace,.atrace,.atr,.txt,application/json" hidden />
         </article>
       </section>
       <p id="status" role="status">正在打开两份记录…</p>
@@ -144,7 +144,7 @@
         </p>
       </details>
       <footer>
-        <span>TraceTrellis · 在本机解析 JSON 或 JSON.GZ</span
+        <span>TraceTrellis · 在本机解析性能记录</span
         ><a href="https://github.com/TTKK-TK/TraceTrellis/issues">反馈问题 ↗</a>
       </footer>
     </main>
@@ -156,7 +156,7 @@
         </p>
         <p>
           可读 Chrome Trace Event 的 X、B/E 和即时标记，也可读 Performance Timeline 导出的
-          mark/measure、speedscope 的时间型记录和 V8 的 .cpuprofile。采样记录的次数表示连续观察到的栈片段。火焰图展示一个来源，表格同时比较两边。
+          mark/measure、speedscope 时间型记录、V8 的 .cpuprofile，以及 ftrace 文本中的 Android 同步区段。采样次数列表示连续观察到的栈片段。
         </p>
         <p>
           先按自耗时变化找到事件，再查看火焰图。调用次数、线程数和采集条件都会影响结果；内置样例是同一批合成读数的两次真实运行。

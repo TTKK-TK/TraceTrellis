@@ -1,0 +1,10 @@
+# tracer: nop
+# Original hand-timed example. Integer and fractional timestamps are in seconds.
+# TASK-PID TGID CPU FLAGS TIMESTAMP FUNCTION
+  tiler-301 (300) [002] .... 6.000000: tracing_mark_write: B|300|Build tiles
+  tiler-301 (300) [002] .... 6.001250: tracing_mark_write: B|300|Sort bands
+ reader-410 (400) [003] .... 6.002000: tracing_mark_write: B|400|Read grid
+  tiler-301 (300) [001] .... 6.002500: tracing_mark_write: C|300|Pending tiles|14
+  tiler-301 (300) [001] .... 6.004250: tracing_mark_write: E
+ reader-410 (400) [003] .... 6.005000: tracing_mark_write: E|400
+  tiler-301 (300) [001] .... 6.006500: tracing_mark_write: E|300
