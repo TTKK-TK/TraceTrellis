@@ -1,0 +1,170 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta name="theme-color" content="#101719" />
+    <title>TraceTrellis · 性能轨迹对照台</title>
+    <meta
+      name="description"
+      content="在浏览器中对照两次性能记录，查看线程火焰图、时间窗口和自耗时变化。"
+    />
+    <link rel="icon" href="./mark.svg" />
+    <link rel="stylesheet" href="./style.css" />
+  </head>
+  <body>
+    <header>
+      <div class="nav">
+        <a class="brand" href="#work"><img src="./mark.svg" alt="" />TraceTrellis</a>
+        <nav>
+          <button id="helpOpen">读图说明</button
+          ><a href="https://github.com/TTKK-TK/TraceTrellis">GitHub ↗</a>
+        </nav>
+      </div>
+    </header>
+    <main id="work">
+      <div class="intro">
+        <div>
+          <h1>性能轨迹对照台<span>.</span></h1>
+          <p>对照两次运行，找出耗时究竟变在哪里。</p>
+        </div>
+        <button id="resetDemo">载入实测样例 ↺</button>
+      </div>
+      <section class="inputs" aria-label="性能记录">
+        <article class="input-card">
+          <div>
+            <div class="key a">A · 基线记录</div>
+            <h2 id="nameA">baseline.json</h2>
+            <span id="metaA">正在读取</span>
+          </div>
+          <div class="input-controls">
+            <button id="openA">替换基线</button><label for="laneA">线程</label
+            ><select id="laneA">
+              <option>全部线程</option>
+            </select>
+          </div>
+          <input id="fileA" type="file" accept=".json,.gz,.trace,application/json" hidden />
+        </article>
+        <article class="input-card">
+          <div>
+            <div class="key b">B · 候选记录</div>
+            <h2 id="nameB">candidate.json</h2>
+            <span id="metaB">正在读取</span>
+          </div>
+          <div class="input-controls">
+            <button id="openB">替换候选</button><label for="laneB">线程</label
+            ><select id="laneB">
+              <option>全部线程</option>
+            </select>
+          </div>
+          <input id="fileB" type="file" accept=".json,.gz,.trace,application/json" hidden />
+        </article>
+      </section>
+      <p id="status" role="status">正在打开两份记录…</p>
+      <section class="summary" aria-label="对照摘要">
+        <div><span>基线线程忙碌合计</span><strong id="busyA">—</strong></div>
+        <div><span>候选线程忙碌合计</span><strong id="busyB">—</strong></div>
+        <div><span>忙碌时长差 B − A</span><strong id="busyDelta">—</strong></div>
+        <div><span>窗口内事件 A / B</span><strong id="callCounts">—</strong></div>
+      </section>
+      <section class="flame-panel">
+        <div class="section-head">
+          <div>
+            <h2>线程火焰图</h2>
+            <p>横向是时间，纵向是嵌套深度。点选色块看详情，拖选可缩小时间窗口。</p>
+          </div>
+          <div class="switch" aria-label="火焰图数据源">
+            <button id="activeA" aria-pressed="true">A 基线</button
+            ><button id="activeB" aria-pressed="false">B 候选</button>
+          </div>
+        </div>
+        <div class="canvas-box">
+          <canvas id="flame" tabindex="0" aria-label="线程火焰图，可选中事件或拖选时间窗口"></canvas>
+        </div>
+        <div class="window">
+          <div>
+            <label for="from">起点 <output id="fromValue">0%</output></label
+            ><input id="from" type="range" min="0" max="1000" step="1" value="0" />
+          </div>
+          <div>
+            <label for="to">终点 <output id="toValue">100%</output></label
+            ><input id="to" type="range" min="0" max="1000" step="1" value="1000" />
+          </div>
+          <button id="full">全时段</button>
+        </div>
+        <div id="eventDetail" class="detail" aria-live="polite">
+          选择一个色块，查看事件的总耗时与自耗时。
+        </div>
+      </section>
+      <section class="table-panel">
+        <div class="section-head">
+          <div>
+            <h2>事件变化</h2>
+            <p>按类别和事件名对齐。自耗时扣除了同线程的嵌套子事件。</p>
+          </div>
+          <div class="exports">
+            <button id="exportCsv">导出 CSV</button><button id="exportJson">导出 JSON</button>
+          </div>
+        </div>
+        <div class="filters">
+          <label>搜索事件 <input type="search" id="search" placeholder="名称或类别" /></label
+          ><label
+            >排序
+            <select id="sort">
+              <option value="impact">自耗时变化幅度</option>
+              <option value="slower">候选增加最多</option>
+              <option value="faster">候选减少最多</option>
+              <option value="self">候选自耗时</option>
+            </select></label
+          ><span id="rowCount"></span>
+        </div>
+        <div class="table-scroll">
+          <table>
+            <thead>
+              <tr>
+                <th>事件 / 类别</th>
+                <th>A 自耗时</th>
+                <th>B 自耗时</th>
+                <th>变化 B − A</th>
+                <th>次数 A/B</th>
+                <th>B 的 P95</th>
+              </tr>
+            </thead>
+            <tbody id="rows"></tbody>
+          </table>
+        </div>
+        <button id="more" hidden>显示更多事件</button>
+      </section>
+      <details class="diagnostics">
+        <summary>解析记录与时间口径</summary>
+        <p id="diagnostics"></p>
+        <p>
+          同一线程的忙碌时间按区间并集计算。多个线程可以并行，忙碌合计可能超过整段运行的墙钟时间。两份记录的筛选窗口按各自相对进度联动。P95
+          是窗口内事件时长的第 95 百分位。
+        </p>
+      </details>
+      <footer>
+        <span>TraceTrellis · 在本机解析 JSON 或 JSON.GZ</span
+        ><a href="https://github.com/TTKK-TK/TraceTrellis/issues">反馈问题 ↗</a>
+      </footer>
+    </main>
+    <dialog id="help">
+      <form method="dialog">
+        <h2>怎样读这张图</h2>
+        <p>
+          先打开两次任务的性能记录。A 是基线，B 是候选。工具按「类别＋名称」配对，进程号变化也能比较。
+        </p>
+        <p>
+          可读 Chrome Trace Event 的 X、B/E 和即时标记，也可读 Performance Timeline 导出的
+          mark/measure。火焰图展示一个来源，表格同时比较两边。
+        </p>
+        <p>
+          先按自耗时变化找到事件，再查看火焰图。调用次数、线程数和采集条件都会影响结果；内置样例是同一批合成读数的两次真实运行。
+        </p>
+        <button class="active">返回对照台</button>
+      </form>
+    </dialog>
+    <noscript>页面需要 JavaScript。命令行版也可在本机读取记录。</noscript>
+    <script type="module" src="./app.mjs"></script>
+  </body>
+</html>
